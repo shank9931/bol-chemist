@@ -17,7 +17,14 @@ jobs:
       - name: Install devcontainer CLI
         run: npm install -g @devcontainers/cli
       - name: Build and start devcontainer
-        run: devcontainer up --workspace-folder .
+        run: |
+          set -o pipefail
+          devcontainer up --workspace-folder . 2>&1 | tee up.log
+      - name: Surface devcontainer errors as annotations
+        if: failure()
+        run: |
+          grep -iE 'error|fail|E: |unable|denied|not found' up.log | tail -15 | while IFS= read -r l; do echo "::error::${l:0:400}"; done
+          tail -8 up.log | while IFS= read -r l; do echo "::warning::${l:0:400}"; done
       - name: Docker works inside the devcontainer
         run: |
           devcontainer exec --workspace-folder . bash -lc 'docker --version && docker compose version && docker info --format "{{.ServerVersion}}"'
