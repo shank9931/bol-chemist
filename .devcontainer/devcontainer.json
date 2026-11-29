@@ -1,14 +1,13 @@
 {
   "name": "Bol Chemist",
-  "build": { "dockerfile": "Dockerfile" },
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
-  },
+  // GitHub's default Codespaces image: Python, Docker CLI and a Docker daemon built in,
+  // pre-cached on Codespaces hosts, no extra features to install.
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": { "label": "Counter UI", "onAutoForward": "openBrowser" }
   },
-  "postCreateCommand": "pip install -r requirements.txt && mkdir -p data && chmod 777 data",
+  "postCreateCommand": "pip install --user -r requirements.txt && mkdir -p data && chmod 777 data",
   "customizations": {
     "vscode": {
       "extensions": ["ms-python.python", "ms-azuretools.vscode-docker"]
