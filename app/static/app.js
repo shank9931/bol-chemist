@@ -87,7 +87,9 @@
 
   function renderReview(ses) {
     const p = ses.parsed;
-    const show = p && (ses.state === "REVIEW_READOUT" || ses.state === "LISTENING" || ses.state === "PARSING");
+    // While listening for the next token, don't resurface the one that was just committed.
+    const show = p && (ses.state === "REVIEW_READOUT"
+      || ((ses.state === "LISTENING" || ses.state === "PARSING") && !ses.last_record_id));
     $("reviewCard").classList.toggle("hidden", !show);
     if (!show) return;
     $("tokenLabel").textContent = p.token + (p.token_assumed ? " (assumed)" : "");
