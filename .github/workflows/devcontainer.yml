@@ -41,3 +41,5 @@ jobs:
         if: always()
         run: |
           [ -f check.log ] && tail -12 check.log | while IFS= read -r l; do echo "::notice::${l:0:400}"; done || true
+          devcontainer exec --workspace-folder . bash -lc 'tail -15 /tmp/dockerd.log 2>&1; ps aux | grep -c [d]ockerd' 2>&1 \
+            | while IFS= read -r l; do echo "::warning::dockerd: ${l:0:400}"; done || true
