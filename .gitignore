@@ -12,3 +12,7 @@ data/*
 .claude/
 .idea/
 .vscode/
+
+# hackathon demo video tooling, takes and output (local only)
+demo/
+*.mp4

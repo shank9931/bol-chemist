@@ -129,6 +129,27 @@ def test_low_confidence_needs_clarification():
     assert p3["needs_clarification"] and not p3["items"]
 
 
+def test_frequency_timing_conflict_blocks():
+    # "Twice a day" but only an evening slot: quantity and slip would disagree.
+    p = parser.parse_utterance("Token 52 Metformin 500 one BD shaam khane ke baad thirty days",
+                               seed_stock(), 1)
+    it = p["items"][0]
+    assert p["needs_clarification"]
+    assert it["confidence"] < parser.CLARIFY_THRESHOLD
+    assert any(i.startswith("Conflict:") for i in it["issues"])
+    s = mem_session()
+    s.handle_utterance("Token 52 Metformin 500 one BD shaam khane ke baad thirty days")
+    try:
+        s.confirm("available")
+        raise AssertionError("conflict must block confirm")
+    except SessionError:
+        pass
+    s.resolve(0, {"frequency_per_day": 1})
+    it = s.parsed["items"][0]
+    assert it["timing_slots"] == ["evening"] and it["required_qty"] == 30
+    assert s.snapshot()["can_commit"]
+
+
 def test_fuzzy_phonetic_match():
     p = parser.parse_utterance("Token 4 paracetmol 500 one BD three days", seed_stock(), 1)
     assert p["items"][0]["drug_name"] == "Paracetamol"

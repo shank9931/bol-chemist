@@ -293,8 +293,11 @@ def parse_item_segment(seg_tokens: list[str], mention: dict, stock_item: dict) -
     if freq is None and slots:
         freq = len(slots)
     if freq is not None and slots and len(slots) != freq:
-        confidence -= 0.15
-        issues.append(f"Frequency {freq}/day does not match timing ({', '.join(slots)})")
+        # Quantity follows the frequency but the slip follows the timing slots, so a
+        # mismatch would hand over the wrong count. Always block until resolved.
+        confidence = min(confidence - 0.15, CLARIFY_THRESHOLD - 0.05)
+        issues.append(f"Conflict: {freq}/day said, but timing is only "
+                      f"{', '.join(slots)}. Confirm how many times a day")
     if freq is None:
         confidence -= 0.4
         issues.append("Frequency missing (say OD / BD / TDS or subah / shaam)")

@@ -23,7 +23,7 @@ Built for the Wispr Flow hackathon. The core needs **only the Python standard li
 
 ```bash
 python -m app                      # Counter UI on http://localhost:8000
-python tests/test_bol_chemist.py   # 26 tests, exits 0
+python tests/test_bol_chemist.py   # 28 tests, exits 0
 ```
 
 Requires Python 3.10 or later. For voice input, install the optional extras with `pip install -r requirements.txt`, or set `WISPRFLOW_API_KEY` (see below).
@@ -50,7 +50,7 @@ docker compose run --rm bol-chemist python tests/test_bol_chemist.py
 
 1. Open http://localhost:8000. The state is **IDLE** and nothing is recording.
 2. Tap the first sample, or hold PTT and speak it. The review card shows Paracetamol 15/120 OK and Pantoprazole 10 needed, 6 in stock, 4 short.
-3. Click **🔊 Read back** to hear the readout.
+3. Check the transcript and quantities on screen. **🔊 Read back** is optional: at a busy counter the pharmacist reads the screen and keeps listening to the patient.
 4. Type or say **`give six`**. The state becomes **COMMITTED**: stock drops, a ledger entry appears and Pantoprazole appears under shortage flags.
 5. The **Patient slip** shows a Morning/Afternoon/Night grid. Switch the language to हिन्दी / ଓଡ଼ିଆ / తెలుగు / मराठी, then **Print**.
 6. **Counter view** shows the same instructions as a high-contrast, large-type display to turn toward the patient.
