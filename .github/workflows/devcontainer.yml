@@ -27,7 +27,17 @@ jobs:
           tail -8 up.log | while IFS= read -r l; do echo "::warning::${l:0:400}"; done
       - name: Docker works inside the devcontainer
         run: |
-          devcontainer exec --workspace-folder . bash -lc 'docker --version && docker compose version && docker info --format "{{.ServerVersion}}"'
+          set -o pipefail
+          devcontainer exec --workspace-folder . bash -lc '
+            which docker && docker --version && docker compose version || exit 1
+            for i in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 2; done
+            docker info --format "Docker daemon {{.ServerVersion}} is running"
+          ' 2>&1 | tee check.log
       - name: Compose build + tests inside the devcontainer
         run: |
-          devcontainer exec --workspace-folder . bash -lc 'docker compose build && docker compose run --rm bol-chemist python tests/test_bol_chemist.py'
+          set -o pipefail
+          devcontainer exec --workspace-folder . bash -lc 'docker compose build && docker compose run --rm bol-chemist python tests/test_bol_chemist.py' 2>&1 | tee -a check.log
+      - name: Surface check output as annotations
+        if: always()
+        run: |
+          [ -f check.log ] && tail -12 check.log | while IFS= read -r l; do echo "::notice::${l:0:400}"; done || true
