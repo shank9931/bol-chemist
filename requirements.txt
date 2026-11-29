@@ -1,0 +1,11 @@
+# Bol Chemist core runs on the Python standard library only (3.10+).
+# Everything below is optional and the app degrades gracefully without it.
+
+# Test runner (tests also run standalone: python tests/test_bol_chemist.py)
+pytest>=8.0
+
+# Fallback speech-to-text (en-IN via Google Web Speech, free, needs internet)
+SpeechRecognition>=3.10
+
+# Optional server-side read-back (set BOL_TTS=pyttsx3); the UI also uses browser speech
+# pyttsx3>=2.90

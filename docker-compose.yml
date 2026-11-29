@@ -1,0 +1,17 @@
+services:
+  bol-chemist:
+    build: .
+    image: bol-chemist:latest
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8000"
+      BOL_DATA_DIR: /app/data
+      WISPRFLOW_API_KEY: ${WISPRFLOW_API_KEY:-}
+      WISPRFLOW_LANGUAGES: ${WISPRFLOW_LANGUAGES:-en}
+      SR_LANGUAGE: ${SR_LANGUAGE:-en-IN}
+      BOL_DISABLE_SR: ${BOL_DISABLE_SR:-0}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

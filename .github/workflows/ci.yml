@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Tests (plain Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Standalone tests (no third-party packages)
+        run: python tests/test_bol_chemist.py
+
+  docker:
+    name: Docker Compose build, test and smoke run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The container runs as UID 1000; the runner's checkout is owned by another UID,
+      # so let the container write data/state.json on the bind mount.
+      - name: Prepare data volume
+        run: mkdir -p data && chmod 777 data
+
+      - name: Build
+        run: docker compose build
+
+      - name: Tests inside container (pytest)
+        run: docker compose run --rm bol-chemist python -m pytest -q
+
+      - name: Tests inside container (standalone runner)
+        run: docker compose run --rm bol-chemist python tests/test_bol_chemist.py
+
+      - name: Start Counter UI
+        run: docker compose up -d
+
+      - name: Smoke test golden path over HTTP
+        run: |
+          for i in $(seq 1 30); do curl -fs http://localhost:8000/healthz && break; sleep 1; done
+          curl -fs http://localhost:8000/ | grep -q "Bol Chemist"
+          curl -fs -X POST -H 'Content-Type: application/json' \
+            -d '{"text":"Token 47. Paracetamol 500, one TDS, five days. Pantoprazole 40, one OD, ten days."}' \
+            http://localhost:8000/api/utterance > /dev/null
+          curl -fs -X POST -H 'Content-Type: application/json' -d '{"text":"give six"}' \
+            http://localhost:8000/api/utterance | python3 -c "
+          import json, sys
+          s = json.load(sys.stdin)
+          assert s['session']['state'] == 'COMMITTED', s['session']
+          assert s['stockData']['pantoprazole_40']['available_qty'] == 0
+          assert len(s['shortageFlags']) == 1
+          print('Golden path OK:', s['session']['message'])
+          "
+          test -f data/state.json && echo "state.json persisted on the volume"
+
+      - name: Container logs
+        if: always()
+        run: docker compose logs
+
+      - name: Stop
+        if: always()
+        run: docker compose down

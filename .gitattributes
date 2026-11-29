@@ -1,0 +1,5 @@
+# Keep LF everywhere so Dockerfile, YAML and scripts behave the same in Linux containers.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.wav binary

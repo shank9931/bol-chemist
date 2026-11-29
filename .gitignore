@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+data/*
+!data/.gitkeep
+*.wav
+*.webm
+.DS_Store
+.claude/
+.idea/
+.vscode/

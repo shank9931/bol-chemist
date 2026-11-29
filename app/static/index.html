@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bol Chemist Counter</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">℞</span> Bol Chemist <small>Counter</small></div>
+  <div class="status">
+    <span id="statePill" class="pill">IDLE</span>
+    <span id="engines" class="muted"></span>
+    <button id="resetDemo" class="ghost small" title="Reseed stock and wipe ledger">Reset demo data</button>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="col-main">
+    <div class="card ptt-card">
+      <button id="ptt" class="ptt" aria-pressed="false">
+        <span class="mic">🎙</span>
+        <span id="pttLabel">Hold to talk</span>
+        <small>or hold <kbd>Space</kbd></small>
+      </button>
+      <div class="ptt-side">
+        <p id="message" class="message" role="status" aria-live="polite">Loading…</p>
+        <form id="textForm" class="text-form">
+          <input id="textInput" type="text" autocomplete="off"
+                 placeholder="Type a prescription or command (e.g. give six)" aria-label="Typed utterance">
+          <button type="submit">Send</button>
+        </form>
+        <div id="samples" class="samples" aria-label="Sample utterances"></div>
+      </div>
+    </div>
+
+    <div id="reviewCard" class="card hidden">
+      <div class="card-head">
+        <h2>Review <span id="tokenLabel" class="token"></span></h2>
+        <button id="readBack" class="ghost small">🔊 Read back</button>
+      </div>
+      <p id="transcript" class="transcript"></p>
+      <p id="readout" class="readout"></p>
+      <ul id="notes" class="notes"></ul>
+      <div class="table-wrap"><table class="items">
+        <thead><tr><th>Medicine</th><th>Dose</th><th>/day</th><th>Days</th><th>Timing</th><th>Food</th>
+          <th>Need</th><th>Stock</th><th>Short</th><th>Conf.</th><th></th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table></div>
+      <div class="actions">
+        <button id="confirmBtn" class="primary">✔ Confirm (give available)</button>
+        <span id="giveQtyWrap" class="give-qty">
+          Give <input id="giveQty" type="number" min="0" inputmode="numeric" aria-label="Quantity">
+          <select id="giveDrug" aria-label="Medicine"></select>
+          <button id="giveQtyBtn">Give</button>
+        </span>
+        <button id="respeakBtn">↺ Re-speak</button>
+        <button id="clearBtn" class="ghost">✕ Clear</button>
+      </div>
+    </div>
+
+    <div id="outputCard" class="card hidden">
+      <div class="card-head">
+        <h2>Dispensed <span id="outToken" class="token"></span></h2>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-view="slip" class="tab active">Patient slip</button>
+          <button role="tab" data-view="intermediary" class="tab">Counter view</button>
+        </div>
+      </div>
+      <div class="out-controls">
+        <label>Language <select id="langSel"></select></label>
+        <button id="printBtn">🖨 Print slip</button>
+        <button id="fullBtn" class="ghost">⛶ Open full screen</button>
+      </div>
+      <iframe id="outFrame" title="Slip preview" class="out-frame"></iframe>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Counter cards</h2>
+        <label class="muted">Language <select id="promptLang"></select></label></div>
+      <div id="prompts" class="prompts"></div>
+    </div>
+  </section>
+
+  <aside class="col-side">
+    <div class="card">
+      <h2>Facility stock</h2>
+      <table class="stock"><thead><tr><th>Medicine</th><th class="num">In stock</th></tr></thead>
+        <tbody id="stockBody"></tbody></table>
+    </div>
+    <div class="card">
+      <h2>Shortage flags <span id="shortCount" class="badge"></span></h2>
+      <ul id="shortList" class="list"></ul>
+    </div>
+    <div class="card">
+      <h2>Dispensing ledger</h2>
+      <ul id="ledgerList" class="list"></ul>
+    </div>
+  </aside>
+</main>
+<footer class="foot muted">No raw audio stored · tokens only, no patient names · stock changes only after confirmation</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
